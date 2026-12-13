@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleprompter · ملقّن</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#16191c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="A teleprompter and self-recording studio. Write, paste or generate a script with AI, then record yourself with the phone or laptop camera while the script scrolls near the lens like a news autocue. Dark studio look with a red on-air record button, speed and font controls, and a download of the finished video.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#eef1f3,#1f2327);--line:light-dark(#b9c1c8,#30363c);--ink:light-dark(#0d1012,#f2f4f5);--mute:light-dark(#4b545c,#9aa4ad);--red:#e8251a;--field:light-dark(#fff,#121518)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+h2{font-size:18px;font-weight:600;margin-bottom:10px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+select,input[type=text]{min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);width:100%}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+header{max-width:1240px;margin:0 auto;padding:28px 16px 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.onair{display:inline-flex;align-items:center;gap:8px;font:600 14px "Inter Tight",sans-serif;color:var(--red)}
+.onair i{width:10px;height:10px;border-radius:50%;background:var(--red)}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 40px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+#script{width:100%;min-height:46vh;resize:vertical;font-size:18px;line-height:1.6;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--field)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.stat{color:var(--mute);font-size:14px;margin-inline-end:auto}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.side{display:grid;gap:16px;align-content:start}
+.langsw{display:flex;gap:6px}.langsw button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#start{width:100%;min-height:64px;font-size:20px;font-family:"Inter Tight",sans-serif}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+#aiOut{font-size:14px;color:var(--mute);min-height:1.5em;margin:8px 0 0}
+input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
+
+/* Prompter */
+#stage{position:fixed;inset:0;background:#000;color:#fff;display:none;z-index:10;overflow:hidden}
+#stage.on{display:block}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+#cam.selfie{transform:scaleX(-1)}
+#win{position:absolute;left:0;right:0;top:0;height:var(--winh,48%);overflow:hidden;background:rgba(0,0,0,.55);
+  -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);touch-action:none}
+#txt{position:absolute;left:50%;width:min(92%,var(--colw,900px));transform:translate(-50%,0);font:600 var(--fs,44px)/1.35 "Inter Tight","Noto Sans Arabic",sans-serif;white-space:pre-wrap;padding:20px 0 60vh;will-change:transform}
+#txt.mirror{transform:translate(-50%,0) scaleX(-1)}
+#mark{position:absolute;left:0;right:0;top:var(--marky,22%);height:0;border-top:2px dashed rgba(232,37,26,.7);pointer-events:none}
+#mark::before{content:"";position:absolute;left:6px;top:-9px;border:8px solid transparent;border-left:12px solid var(--red)}
+#count{position:absolute;inset:0;display:none;place-items:center;font:700 30vw/1 "Inter Tight",sans-serif;color:#fff;text-shadow:0 4px 30px #000;pointer-events:none}
+#count.on{display:grid}
+#ctl{position:absolute;left:0;right:0;bottom:0;padding:12px max(12px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.8) 40%)}
+#ctl button{background:rgba(30,34,38,.85);border-color:#444;color:#fff;min-width:48px}
+#rec{width:72px;height:72px;border-radius:50%;border:4px solid #fff!important;background:var(--red)!important;padding:0;font-size:0}
+#rec.live{border-radius:18px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(232,37,26,.35)}}
+@media(prefers-reduced-motion:reduce){#rec.live{animation:none}}
+#hud{flex-basis:100%;text-align:center;font:600 14px Inter,"Noto Sans Arabic",sans-serif;color:#ddd}
+#hud b{color:var(--red)}
+#msg{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);width:min(92%,560px);background:rgba(20,22,25,.92);border:1px solid #444;border-radius:12px;padding:12px 14px;font-size:15px;display:none}
+#msg.on{display:block}
+#review{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:none;place-items:center;padding:16px}
+#review.on{display:grid}
+#review .card{width:min(100%,720px);background:#1f2327;color:#fff;border-color:#333}
+#review video{width:100%;max-height:60vh;border-radius:10px;background:#000}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <span class="onair"><i></i><span data-i="brand">Teleprompter</span></span>
+    <h1 data-i="h1">Say it without forgetting it</h1>
+    <p data-i="lead">Write, paste or generate your script, then hit Start. The words scroll near the camera while you record.</p>
+  </div>
+  <div class="langsw" role="group" aria-label="Language"><button data-l="en">English</button><button data-l="ar">العربية</button></div>
+</header>
+
+<main>
+  <section class="card">
+    <h2 data-i="yourScript">Your script</h2>
+    <textarea id="script" dir="auto" spellcheck="true" aria-label="Script"></textarea>
+    <div class="bar">
+      <span class="stat" id="stat"></span>
+      <button id="paste" data-i="paste">Paste</button>
+      <button id="clear" data-i="clear">Clear</button>
+    </div>
+    <p class="note" data-i="sampleNote">Sample script loaded so you can try it. Arabic and other right-to-left text works too.</p>
+  </section>
+
+  <div class="side">
+    <section class="card">
+      <button class="go" id="start" data-i="start">Start teleprompter</button>
+      <p class="note" id="camNote"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-i="genTitle">Generate with AI</h2>
+      <div style="display:grid;gap:10px">
+        <label><span data-i="about">What is the video about?</span><input type="text" id="topic" dir="auto" data-ph="aboutPh"></label>
+        <div class="grid2">
+          <label><span data-i="length">Length</span><select id="len"><option value="30" data-i="s30">30 seconds</option><option value="60" selected data-i="m1">1 minute</option><option value="120" data-i="m2">2 minutes</option><option value="300" data-i="m5">5 minutes</option></select></label>
+          <label><span data-i="tone">Tone</span><select id="tone"><option value="Friendly" data-i="t1">Friendly</option><option value="Professional" data-i="t2">Professional</option><option value="Energetic" data-i="t3">Energetic</option><option value="Calm" data-i="t4">Calm</option><option value="Funny" data-i="t5">Funny</option></select></label>
+        </div>
+        <label><span data-i="scriptLang">Script language</span><select id="lang"><option value="English" data-i="en">English</option><option value="Arabic" data-i="ar">Arabic</option><option value="Same as my topic" data-i="same">Same as my topic</option></select></label>
+        <div class="bar" style="margin:0">
+          <button class="go" id="gen" data-i="gen">Write my script</button>
+          <button id="copyPrompt" data-i="copyPrompt">Copy prompt</button>
+        </div>
+      </div>
+      <p id="aiOut" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-i="settings">Prompter settings</h2>
+      <div style="display:grid;gap:12px">
+        <label><span><span data-i="speed">Speed</span>: <span id="wpmV"></span> <span data-i="wpmUnit">words per minute</span></span><input type="range" id="wpm" min="60" max="240" step="5"></label>
+        <label><span><span data-i="size">Text size</span>: <span id="fsV"></span> px</span><input type="range" id="fs" min="24" max="96" step="2"></label>
+        <label><span><span data-i="winh">Text window height</span>: <span id="whV"></span>%</span><input type="range" id="wh" min="25" max="100" step="5"></label>
+        <div class="grid2">
+          <label><span data-i="camera">Camera</span><select id="facing"><option value="user" data-i="front">Front (selfie)</option><option value="environment" data-i="back">Back</option></select></label>
+          <label><span data-i="countdown">Countdown</span><select id="cd"><option value="0" data-i="none">None</option><option value="3" selected data-i="s3">3 seconds</option><option value="5" data-i="s5">5 seconds</option></select></label>
+        </div>
+        <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="mirror" style="width:22px;height:22px"> <span data-i="mirror">Mirror text (for a glass teleprompter rig)</span></label>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="stage" role="dialog" aria-label="Teleprompter">
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="win"><div id="txt" dir="auto"></div><div id="mark"></div></div>
+  <div id="count"></div>
+  <div id="msg"></div>
+  <div id="ctl">
+    <div id="hud" dir="auto"></div>
+    <button id="close" aria-label="Close">✕</button>
+    <button id="slower" aria-label="Slower">−</button>
+    <button id="play" data-i="play">Play</button>
+    <button id="faster" aria-label="Faster">+</button>
+    <button id="rec" aria-label="Record">Record</button>
+    <button id="smaller" aria-label="Smaller text">A−</button>
+    <button id="bigger" aria-label="Bigger text">A+</button>
+    <button id="top" aria-label="Back to start">⟲</button>
+    <button id="flip" aria-label="Switch camera">⇄</button>
+  </div>
+</div>
+
+<div id="review" role="dialog" aria-label="Your recording">
+  <div class="card">
+    <h2 data-i="take">Your take</h2>
+    <video id="playback" controls playsinline></video>
+    <div class="bar">
+      <span class="stat" id="takeInfo" style="color:#aaa"></span>
+      <button id="retake" style="background:#2a2f34;color:#fff;border-color:#444" data-i="retake">Retake</button>
+      <a id="dl" download><button class="go" data-i="download">Download video</button></a>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('tp.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('tp.'+k,JSON.stringify(v))}catch{}}};
+
+const SAMPLE={en:`Hi everyone, and welcome back.
+
+Today I want to share one simple idea that changed how I make videos.
+
+I used to hit record, start talking, and then forget what I wanted to say halfway through. So I'd stop, start again, and lose the energy.
+
+Now I write my main points first, and let them scroll in front of me while I talk. I keep looking at the camera, and I never lose my place.
+
+If you try it, start slow. Read a little faster than feels natural, and pause where you would breathe.
+
+That's it for today. Thanks for watching, and I'll see you in the next one.`,
+ar:`السلام عليكم، وأهلاً بكم من جديد.
+
+اليوم أحب أشارككم فكرة بسيطة غيّرت طريقتي في تصوير الفيديو.
+
+كنت أضغط على زر التسجيل وأبدأ الكلام، وفي منتصف الطريق أنسى ما أريد قوله. فأتوقف، وأعيد من البداية، وتضيع الحماسة.
+
+الآن أكتب أفكاري الرئيسية أولاً، وأتركها تمر أمامي وأنا أتكلم. أبقى أنظر إلى الكاميرا، ولا أضيع مكاني أبداً.
+
+إذا جربتها، ابدأ ببطء. اقرأ بسرعة أعلى قليلاً من المعتاد، وتوقف حيث تحتاج أن تتنفس.
+
+هذا كل شيء لليوم. شكراً على المشاهدة، ونلقاكم في الفيديو القادم.`};
+const L={
+en:{brand:'Teleprompter',h1:'Say it without forgetting it',lead:'Write, paste or generate your script, then hit Start. The words scroll near the camera while you record.',yourScript:'Your script',paste:'Paste',clear:'Clear',sampleNote:'A sample script is loaded so you can try it. Arabic and English both work.',start:'Start teleprompter',genTitle:'Generate with AI',about:'What is the video about?',aboutPh:"e.g. Introducing my coffee shop's new menu",length:'Length',s30:'30 seconds',m1:'1 minute',m2:'2 minutes',m5:'5 minutes',tone:'Tone',t1:'Friendly',t2:'Professional',t3:'Energetic',t4:'Calm',t5:'Funny',scriptLang:'Script language',en:'English',ar:'Arabic',same:'Same as my topic',gen:'Write my script',copyPrompt:'Copy prompt',settings:'Prompter settings',speed:'Speed',wpmUnit:'words per minute',size:'Text size',winh:'Text window height',camera:'Camera',front:'Front (selfie)',back:'Back',countdown:'Countdown',none:'None',s3:'3 seconds',s5:'5 seconds',mirror:'Mirror text (for a glass teleprompter rig)',play:'Play',pause:'Pause',take:'Your take',retake:'Retake',download:'Download video',
+pasteBlocked:'Your browser blocked the Paste button. Tap in the script box and paste with Ctrl+V or long-press.',copied:'Prompt copied. Paste it into Claude or ChatGPT, then paste the answer into the script box.',copyBlocked:'Copy was blocked by the browser.',noAI:'Built-in AI writing is coming soon. For now, press Copy prompt and paste it into Claude or ChatGPT.',stop:'Stop',writing:'Writing…',done:'Done. Edit anything you like, then press Start.',stopped:'Stopped.',notGranted:'AI access was not allowed. You can still use Copy prompt.',rate:'Too many requests right now. Try again in a minute.',genFail:'Could not write the script:',noCamApi:'This browser cannot reach the camera. You can still practise with the scrolling text.',camBlocked:'Camera access was blocked. Allow the camera and microphone in your browser settings for this site, then reopen. You can still practise here.',noCam:'No camera available. You can still practise with the scrolling text.',noRec:'This browser cannot record video. Try Chrome, Edge, Firefox or Safari.',recFail:'Could not start recording:',stat:'{n} words · about {t} at {w} wpm',hud:'{w} wpm · {t} left',inFrame:'Inside Claude this page can write scripts and practise scrolling, but it cannot open your camera.',camHint:'Your browser will ask for camera and microphone the first time. On a laptop: Space plays and pauses, arrows change speed, R records.'},
+ar:{brand:'ملقّن النص',h1:'تكلّم بثقة دون أن تنسى',lead:'اكتب نصك أو الصقه أو أنشئه بالذكاء الاصطناعي، ثم اضغط ابدأ. يتحرك النص قرب الكاميرا وأنت تسجّل.',yourScript:'نصّك',paste:'لصق',clear:'مسح',sampleNote:'تم تحميل نص تجريبي لتجربة التطبيق. يدعم العربية والإنجليزية.',start:'ابدأ الملقّن',genTitle:'إنشاء بالذكاء الاصطناعي',about:'عن ماذا يتحدث الفيديو؟',aboutPh:'مثال: التعريف بقائمة المقهى الجديدة',length:'المدة',s30:'٣٠ ثانية',m1:'دقيقة',m2:'دقيقتان',m5:'٥ دقائق',tone:'الأسلوب',t1:'ودّي',t2:'رسمي',t3:'حماسي',t4:'هادئ',t5:'فكاهي',scriptLang:'لغة النص',en:'الإنجليزية',ar:'العربية',same:'نفس لغة الموضوع',gen:'اكتب نصّي',copyPrompt:'نسخ الطلب',settings:'إعدادات الملقّن',speed:'السرعة',wpmUnit:'كلمة في الدقيقة',size:'حجم الخط',winh:'ارتفاع نافذة النص',camera:'الكاميرا',front:'الأمامية (سيلفي)',back:'الخلفية',countdown:'العد التنازلي',none:'بدون',s3:'٣ ثوانٍ',s5:'٥ ثوانٍ',mirror:'عكس النص (لزجاج الملقّن)',play:'تشغيل',pause:'إيقاف مؤقت',take:'تسجيلك',retake:'إعادة التسجيل',download:'تنزيل الفيديو',
+pasteBlocked:'المتصفح منع زر اللصق. اضغط داخل مربع النص والصق يدوياً.',copied:'تم نسخ الطلب. الصقه في Claude أو ChatGPT، ثم الصق الرد في مربع النص.',copyBlocked:'المتصفح منع النسخ.',noAI:'الكتابة بالذكاء الاصطناعي داخل التطبيق قادمة قريباً. حالياً اضغط "نسخ الطلب" والصقه في Claude أو ChatGPT.',stop:'إيقاف',writing:'جارٍ الكتابة…',done:'تم. عدّل ما تريد ثم اضغط ابدأ.',stopped:'تم الإيقاف.',notGranted:'لم يُسمح بالوصول للذكاء الاصطناعي. ما زال بإمكانك نسخ الطلب.',rate:'طلبات كثيرة الآن. حاول بعد دقيقة.',genFail:'تعذّرت كتابة النص:',noCamApi:'هذا المتصفح لا يصل إلى الكاميرا. يمكنك التدرّب على النص المتحرك.',camBlocked:'تم حظر الكاميرا. اسمح بالكاميرا والميكروفون لهذا الموقع من إعدادات المتصفح ثم أعد الفتح. يمكنك التدرّب هنا.',noCam:'لا توجد كاميرا متاحة. يمكنك التدرّب على النص المتحرك.',noRec:'هذا المتصفح لا يدعم تسجيل الفيديو. جرّب Chrome أو Safari أو Edge.',recFail:'تعذّر بدء التسجيل:',stat:'{n} كلمة · حوالي {t} بسرعة {w} كلمة/دقيقة',hud:'{w} كلمة/دقيقة · متبقٍ {t}',inFrame:'داخل Claude يمكنك كتابة النص والتدرّب، لكن لا يمكن فتح الكاميرا.',camHint:'سيطلب المتصفح إذن الكاميرا والميكروفون أول مرة. على الحاسوب: المسافة للتشغيل، والأسهم للسرعة، وR للتسجيل.'}};
+let LANG=(()=>{try{const v=localStorage.getItem('tp.lang');if(v)return JSON.parse(v)}catch{}return (navigator.language||'').startsWith('ar')?'ar':'en'})();
+const T=k=>L[LANG][k]??L.en[k]??k;
+function setLang(l){
+  LANG=l;try{localStorage.setItem('tp.lang',JSON.stringify(l))}catch{}
+  document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=T(el.dataset.i));
+  document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=T(el.dataset.ph));
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  const sc=document.getElementById('script');
+  if(sc.value===SAMPLE.en||sc.value===SAMPLE.ar){sc.value=SAMPLE[l]}
+  document.getElementById('lang').value=l==='ar'?'Arabic':'English';
+  if(typeof stat==='function')stat();
+  document.getElementById('play').textContent=T(playing?'pause':'play');
+}
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+
+const S={wpm:store.get('wpm',140),fs:store.get('fs',44),wh:store.get('wh',45),facing:store.get('facing','user'),cd:store.get('cd','3'),mirror:store.get('mirror',false)};
+const sc=$('script');
+sc.value=store.get('script',null)??SAMPLE[LANG];
+
+function words(t){return (t.trim().match(/\S+/g)||[]).length}
+function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function stat(){const n=words(sc.value);$('stat').textContent=T('stat').replace('{n}',n).replace('{t}',fmt(n/S.wpm*60)).replace('{w}',S.wpm)}
+sc.addEventListener('input',()=>{store.set('script',sc.value);stat()});
+$('clear').onclick=()=>{sc.value='';store.set('script','');stat();sc.focus()};
+$('paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){sc.value=t;store.set('script',t);stat()}}catch{sc.focus();$('aiOut').textContent=T('pasteBlocked')}};
+
+function bindRange(id,key,label,after){const el=$(id);el.value=S[key];$(label).textContent=S[key];el.oninput=()=>{S[key]=+el.value;$(label).textContent=S[key];store.set(key,S[key]);after&&after()}}
+bindRange('wpm','wpm','wpmV',stat);
+bindRange('fs','fs','fsV',applyLook);
+bindRange('wh','wh','whV',applyLook);
+$('facing').value=S.facing;$('facing').onchange=e=>{S.facing=e.target.value;store.set('facing',S.facing)};
+$('cd').value=S.cd;$('cd').onchange=e=>{S.cd=e.target.value;store.set('cd',S.cd)};
+$('mirror').checked=S.mirror;$('mirror').onchange=e=>{S.mirror=e.target.checked;store.set('mirror',S.mirror);applyLook()};
+stat();
+
+/* ---------- AI ---------- */
+function prompt(){
+  const topic=$('topic').value.trim()||'a short personal introduction video';
+  const secs=+$('len').value, w=Math.round(secs/60*S.wpm);
+  const lang=$('lang').value;
+  return `Write a script that I will read aloud from a teleprompter while recording a video of myself.
+Topic: ${topic}
+Tone: ${$('tone').value}
+Target length: about ${w} words (${secs} seconds of speaking).
+Language: ${lang==='Same as my topic'?'the same language the topic is written in':lang}.
+Rules: write it exactly as I will say it, in first person, with short sentences that are easy to read aloud. Use a blank line between paragraphs where I should pause. Open with a hook and end with a clear sign-off. Output only the script text: no title, no stage directions, no markdown, no notes.`;
+}
+$('copyPrompt').onclick=async()=>{try{await navigator.clipboard.writeText(prompt());$('aiOut').textContent=T('copied')}catch{$('aiOut').textContent=T('copyBlocked')}};
+let sample=null,abort=null;
+$('gen').onclick=async()=>{
+  if(abort){abort.abort();return}
+  if(!sample){$('aiOut').textContent=T('noAI');return}
+  abort=new AbortController();$('gen').textContent=T('stop');$('aiOut').textContent=T('writing');
+  const before=sc.value;
+  try{
+    const r=await sample(prompt(),{signal:abort.signal,cache:false,onText:({text})=>{if(text&&text!=='Thinking...'){sc.value=text;stat()}}});
+    sc.value=r.text.trim();store.set('script',sc.value);stat();
+    $('aiOut').textContent=T('done');
+  }catch(e){
+    if(e&&e.name==='AbortError'){$('aiOut').textContent=T('stopped');store.set('script',sc.value)}
+    else if(e&&e.code==='not_granted'){sc.value=before;$('aiOut').textContent=T('notGranted')}
+    else if(e&&e.code==='rate_limited'){$('aiOut').textContent=T('rate')}
+    else{sc.value=before;$('aiOut').textContent=T('genFail')+' '+((e&&e.message)||'unknown error')}
+    stat();
+  }finally{abort=null;$('gen').textContent=T('gen')}
+};
+if(window.claude&&window.claude.use){window.claude.use('sample').then(s=>{sample=s}).catch(()=>{})}
+
+/* ---------- Prompter ---------- */
+const stage=$('stage'),txt=$('txt'),win=$('win'),cam=$('cam');
+let pos=0,playing=false,last=0,raf=0,stream=null,rec=null,chunks=[],recStart=0,mime='';
+function applyLook(){
+  stage.style.setProperty('--fs',S.fs+'px');
+  stage.style.setProperty('--winh',S.wh+'%');
+  txt.classList.toggle('mirror',S.mirror);
+  render();
+}
+function pxPerSec(){const n=Math.max(1,words(txt.textContent));const h=Math.max(1,txt.scrollHeight-win.clientHeight*.6);return h/n*S.wpm/60}
+function maxPos(){return Math.max(0,txt.scrollHeight-win.clientHeight*.6)}
+function render(){
+  pos=Math.min(Math.max(0,pos),maxPos());
+  txt.style.transform=`translate(-50%,${-pos}px)`+(S.mirror?' scaleX(-1)':'');
+  hud();
+}
+function hud(){
+  const left=(maxPos()-pos)/pxPerSec();
+  let h=T('hud').replace('{w}',S.wpm).replace('{t}',fmt(left));
+  if(rec&&rec.state==='recording')h='<b>● REC '+fmt((performance.now()-recStart)/1000)+'</b> · '+h;
+  $('hud').innerHTML=h;
+}
+function loop(t){
+  if(playing){const dt=Math.min(.1,(t-last)/1000);pos+=pxPerSec()*dt;if(pos>=maxPos()){pos=maxPos();setPlay(false)}}
+  last=t;render();raf=requestAnimationFrame(loop);
+}
+function setPlay(on){playing=on;$('play').textContent=on?T('pause'):T('play')}
+function say(m){const el=$('msg');el.textContent=m;el.classList.toggle('on',!!m)}
+
+async function openCam(){
+  stopCam();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say(T('noCamApi'));return false}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing,width:{ideal:1920},height:{ideal:1080}},audio:{echoCancellation:true,noiseSuppression:true}});
+    cam.srcObject=stream;cam.classList.toggle('selfie',S.facing==='user');say('');return true;
+  }catch(e){
+    say(e&&e.name==='NotAllowedError'
+      ?T('camBlocked')
+      :T('noCam')+' ('+((e&&e.name)||'error')+')');
+    return false;
+  }
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;cam.srcObject=null}}
+
+$('start').onclick=async()=>{
+  if(!words(sc.value)){sc.focus();return}
+  txt.textContent=sc.value;pos=0;setPlay(false);
+  stage.classList.add('on');applyLook();
+  try{if(stage.requestFullscreen&&matchMedia('(pointer:coarse)').matches)await stage.requestFullscreen()}catch{}
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(t=>{last=t;loop(t)});
+  await openCam();
+};
+function closeStage(){
+  if(rec&&rec.state==='recording')rec.stop();
+  setPlay(false);cancelAnimationFrame(raf);stopCam();stage.classList.remove('on');say('');
+  try{if(document.fullscreenElement)document.exitFullscreen()}catch{}
+}
+$('close').onclick=closeStage;
+$('play').onclick=()=>playing?setPlay(false):countdown(()=>setPlay(true));
+$('slower').onclick=()=>{S.wpm=Math.max(60,S.wpm-10);syncWpm()};
+$('faster').onclick=()=>{S.wpm=Math.min(240,S.wpm+10);syncWpm()};
+function syncWpm(){$('wpm').value=S.wpm;$('wpmV').textContent=S.wpm;store.set('wpm',S.wpm);stat()}
+$('smaller').onclick=()=>{S.fs=Math.max(24,S.fs-4);syncFs()};
+$('bigger').onclick=()=>{S.fs=Math.min(96,S.fs+4);syncFs()};
+function syncFs(){const r=pos/Math.max(1,maxPos());$('fs').value=S.fs;$('fsV').textContent=S.fs;store.set('fs',S.fs);applyLook();pos=r*maxPos();render()}
+$('top').onclick=()=>{pos=0;setPlay(false)};
+$('flip').onclick=async()=>{if(rec&&rec.state==='recording')return;S.facing=S.facing==='user'?'environment':'user';$('facing').value=S.facing;store.set('facing',S.facing);await openCam()};
+
+let counting=false;
+function countdown(done){
+  let n=+S.cd;if(!n||counting){if(!counting)done();return}
+  counting=true;const c=$('count');c.classList.add('on');c.textContent=n;
+  const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);c.classList.remove('on');counting=false;done()}else c.textContent=n},1000);
+}
+
+/* drag / wheel to scroll manually */
+let drag=null;
+win.addEventListener('pointerdown',e=>{drag={y:e.clientY,p:pos,moved:false};win.setPointerCapture(e.pointerId)});
+win.addEventListener('pointermove',e=>{if(!drag)return;const d=drag.y-e.clientY;if(Math.abs(d)>4)drag.moved=true;pos=drag.p+d*(S.mirror?1:1);render()});
+win.addEventListener('pointerup',()=>{if(drag&&!drag.moved)$('play').click();drag=null});
+win.addEventListener('wheel',e=>{e.preventDefault();pos+=e.deltaY;render()},{passive:false});
+
+/* recording */
+function pickMime(){
+  const list=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  if(!window.MediaRecorder)return null;
+  for(const m of list)if(MediaRecorder.isTypeSupported(m))return m;return '';
+}
+$('rec').onclick=async()=>{
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  if(!stream&&!(await openCam()))return;
+  mime=pickMime();
+  if(mime===null){say(T('noRec'));return}
+  countdown(()=>{
+    chunks=[];
+    try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:undefined)}catch(e){say(T('recFail')+' '+e.message);return}
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=()=>{$('rec').classList.remove('live');setPlay(false);showTake()};
+    rec.start(1000);recStart=performance.now();$('rec').classList.add('live');
+    pos=Math.min(pos,maxPos());setPlay(true);
+  });
+};
+let takeUrl='';
+function showTake(){
+  const type=(rec&&rec.mimeType)||mime||'video/webm';
+  const blob=new Blob(chunks,{type});
+  if(takeUrl)URL.revokeObjectURL(takeUrl);
+  takeUrl=URL.createObjectURL(blob);
+  const ext=type.includes('mp4')?'mp4':'webm';
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  $('playback').src=takeUrl;
+  $('dl').href=takeUrl;$('dl').download=`take-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
+  $('takeInfo').textContent=fmt((performance.now()-recStart)/1000)+' · '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase();
+  $('review').classList.add('on');
+}
+$('retake').onclick=()=>{$('review').classList.remove('on');$('playback').pause();pos=0;render()};
+
+document.addEventListener('keydown',e=>{
+  if(!stage.classList.contains('on')||$('review').classList.contains('on'))return;
+  const k=e.key;
+  if(k===' '){e.preventDefault();$('play').click()}
+  else if(k==='ArrowUp'){e.preventDefault();$('faster').click()}
+  else if(k==='ArrowDown'){e.preventDefault();$('slower').click()}
+  else if(k==='+'||k==='=')$('bigger').click();
+  else if(k==='-')$('smaller').click();
+  else if(k==='r'||k==='R')$('rec').click();
+  else if(k==='Home'){pos=0;render()}
+  else if(k==='Escape')closeStage();
+});
+addEventListener('resize',()=>stage.classList.contains('on')&&render());
+$('camNote').dataset.i=window.self!==window.top?'inFrame':'camHint';
+setLang(LANG);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
