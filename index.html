@@ -129,6 +129,8 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
           <label><span data-i="camera">Camera</span><select id="facing"><option value="user" data-i="front">Front (selfie)</option><option value="environment" data-i="back">Back</option></select></label>
           <label><span data-i="countdown">Countdown</span><select id="cd"><option value="0" data-i="none">None</option><option value="3" selected data-i="s3">3 seconds</option><option value="5" data-i="s5">5 seconds</option></select></label>
         </div>
+        <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="caps" style="width:22px;height:22px"> <span data-i="caps">Captions in the video (from your script)</span></label>
+        <label><span data-i="capSize">Caption size</span><select id="capSize"><option value="s" data-i="capS">Small</option><option value="m" data-i="capM">Medium</option></select></label>
         <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="mirror" style="width:22px;height:22px"> <span data-i="mirror">Mirror text (for a glass teleprompter rig)</span></label>
       </div>
     </section>
@@ -194,9 +196,9 @@ ar:`السلام عليكم، وأهلاً بكم من جديد.
 
 هذا كل شيء لليوم. شكراً على المشاهدة، ونلقاكم في الفيديو القادم.`};
 const L={
-en:{brand:'Teleprompter',h1:'Say it without forgetting it',lead:'Write, paste or generate your script, then hit Start. The words scroll near the camera while you record.',yourScript:'Your script',paste:'Paste',clear:'Clear',sampleNote:'A sample script is loaded so you can try it. Arabic and English both work.',start:'Start teleprompter',genTitle:'Generate with AI',about:'What is the video about?',aboutPh:"e.g. Introducing my coffee shop's new menu",length:'Length',s30:'30 seconds',m1:'1 minute',m2:'2 minutes',m5:'5 minutes',tone:'Tone',t1:'Friendly',t2:'Professional',t3:'Energetic',t4:'Calm',t5:'Funny',scriptLang:'Script language',en:'English',ar:'Arabic',same:'Same as my topic',gen:'Write my script',copyPrompt:'Copy prompt',settings:'Prompter settings',speed:'Speed',wpmUnit:'words per minute',size:'Text size',winh:'Text window height',camera:'Camera',front:'Front (selfie)',back:'Back',countdown:'Countdown',none:'None',s3:'3 seconds',s5:'5 seconds',mirror:'Mirror text (for a glass teleprompter rig)',play:'Play',pause:'Pause',take:'Your take',retake:'Retake',download:'Download video',
+en:{brand:'Teleprompter',h1:'Say it without forgetting it',lead:'Write, paste or generate your script, then hit Start. The words scroll near the camera while you record.',yourScript:'Your script',paste:'Paste',clear:'Clear',sampleNote:'A sample script is loaded so you can try it. Arabic and English both work.',start:'Start teleprompter',genTitle:'Generate with AI',about:'What is the video about?',aboutPh:"e.g. Introducing my coffee shop's new menu",length:'Length',s30:'30 seconds',m1:'1 minute',m2:'2 minutes',m5:'5 minutes',tone:'Tone',t1:'Friendly',t2:'Professional',t3:'Energetic',t4:'Calm',t5:'Funny',scriptLang:'Script language',en:'English',ar:'Arabic',same:'Same as my topic',gen:'Write my script',copyPrompt:'Copy prompt',settings:'Prompter settings',speed:'Speed',wpmUnit:'words per minute',size:'Text size',winh:'Text window height',camera:'Camera',front:'Front (selfie)',back:'Back',countdown:'Countdown',none:'None',s3:'3 seconds',s5:'5 seconds',mirror:'Mirror text (for a glass teleprompter rig)',caps:'Captions in the video (from your script)',capSize:'Caption size',capS:'Small',capM:'Medium',play:'Play',pause:'Pause',take:'Your take',retake:'Retake',download:'Download video',
 pasteBlocked:'Your browser blocked the Paste button. Tap in the script box and paste with Ctrl+V or long-press.',copied:'Prompt copied. Paste it into Claude or ChatGPT, then paste the answer into the script box.',copyBlocked:'Copy was blocked by the browser.',noAI:'Built-in AI writing is coming soon. For now, press Copy prompt and paste it into Claude or ChatGPT.',stop:'Stop',writing:'Writing…',done:'Done. Edit anything you like, then press Start.',stopped:'Stopped.',notGranted:'AI access was not allowed. You can still use Copy prompt.',rate:'Too many requests right now. Try again in a minute.',genFail:'Could not write the script:',noCamApi:'This browser cannot reach the camera. You can still practise with the scrolling text.',camBlocked:'Camera access was blocked. Allow the camera and microphone in your browser settings for this site, then reopen. You can still practise here.',noCam:'No camera available. You can still practise with the scrolling text.',noRec:'This browser cannot record video. Try Chrome, Edge, Firefox or Safari.',recFail:'Could not start recording:',stat:'{n} words · about {t} at {w} wpm',hud:'{w} wpm · {t} left',inFrame:'Inside Claude this page can write scripts and practise scrolling, but it cannot open your camera.',camHint:'Your browser will ask for camera and microphone the first time. On a laptop: Space plays and pauses, arrows change speed, R records.'},
-ar:{brand:'ملقّن النص',h1:'تكلّم بثقة دون أن تنسى',lead:'اكتب نصك أو الصقه أو أنشئه بالذكاء الاصطناعي، ثم اضغط ابدأ. يتحرك النص قرب الكاميرا وأنت تسجّل.',yourScript:'نصّك',paste:'لصق',clear:'مسح',sampleNote:'تم تحميل نص تجريبي لتجربة التطبيق. يدعم العربية والإنجليزية.',start:'ابدأ الملقّن',genTitle:'إنشاء بالذكاء الاصطناعي',about:'عن ماذا يتحدث الفيديو؟',aboutPh:'مثال: التعريف بقائمة المقهى الجديدة',length:'المدة',s30:'٣٠ ثانية',m1:'دقيقة',m2:'دقيقتان',m5:'٥ دقائق',tone:'الأسلوب',t1:'ودّي',t2:'رسمي',t3:'حماسي',t4:'هادئ',t5:'فكاهي',scriptLang:'لغة النص',en:'الإنجليزية',ar:'العربية',same:'نفس لغة الموضوع',gen:'اكتب نصّي',copyPrompt:'نسخ الطلب',settings:'إعدادات الملقّن',speed:'السرعة',wpmUnit:'كلمة في الدقيقة',size:'حجم الخط',winh:'ارتفاع نافذة النص',camera:'الكاميرا',front:'الأمامية (سيلفي)',back:'الخلفية',countdown:'العد التنازلي',none:'بدون',s3:'٣ ثوانٍ',s5:'٥ ثوانٍ',mirror:'عكس النص (لزجاج الملقّن)',play:'تشغيل',pause:'إيقاف مؤقت',take:'تسجيلك',retake:'إعادة التسجيل',download:'تنزيل الفيديو',
+ar:{brand:'ملقّن النص',h1:'تكلّم بثقة دون أن تنسى',lead:'اكتب نصك أو الصقه أو أنشئه بالذكاء الاصطناعي، ثم اضغط ابدأ. يتحرك النص قرب الكاميرا وأنت تسجّل.',yourScript:'نصّك',paste:'لصق',clear:'مسح',sampleNote:'تم تحميل نص تجريبي لتجربة التطبيق. يدعم العربية والإنجليزية.',start:'ابدأ الملقّن',genTitle:'إنشاء بالذكاء الاصطناعي',about:'عن ماذا يتحدث الفيديو؟',aboutPh:'مثال: التعريف بقائمة المقهى الجديدة',length:'المدة',s30:'٣٠ ثانية',m1:'دقيقة',m2:'دقيقتان',m5:'٥ دقائق',tone:'الأسلوب',t1:'ودّي',t2:'رسمي',t3:'حماسي',t4:'هادئ',t5:'فكاهي',scriptLang:'لغة النص',en:'الإنجليزية',ar:'العربية',same:'نفس لغة الموضوع',gen:'اكتب نصّي',copyPrompt:'نسخ الطلب',settings:'إعدادات الملقّن',speed:'السرعة',wpmUnit:'كلمة في الدقيقة',size:'حجم الخط',winh:'ارتفاع نافذة النص',camera:'الكاميرا',front:'الأمامية (سيلفي)',back:'الخلفية',countdown:'العد التنازلي',none:'بدون',s3:'٣ ثوانٍ',s5:'٥ ثوانٍ',mirror:'عكس النص (لزجاج الملقّن)',caps:'ترجمة نصية داخل الفيديو (من نصّك)',capSize:'حجم الترجمة',capS:'صغير',capM:'متوسط',play:'تشغيل',pause:'إيقاف مؤقت',take:'تسجيلك',retake:'إعادة التسجيل',download:'تنزيل الفيديو',
 pasteBlocked:'المتصفح منع زر اللصق. اضغط داخل مربع النص والصق يدوياً.',copied:'تم نسخ الطلب. الصقه في Claude أو ChatGPT، ثم الصق الرد في مربع النص.',copyBlocked:'المتصفح منع النسخ.',noAI:'الكتابة بالذكاء الاصطناعي داخل التطبيق قادمة قريباً. حالياً اضغط "نسخ الطلب" والصقه في Claude أو ChatGPT.',stop:'إيقاف',writing:'جارٍ الكتابة…',done:'تم. عدّل ما تريد ثم اضغط ابدأ.',stopped:'تم الإيقاف.',notGranted:'لم يُسمح بالوصول للذكاء الاصطناعي. ما زال بإمكانك نسخ الطلب.',rate:'طلبات كثيرة الآن. حاول بعد دقيقة.',genFail:'تعذّرت كتابة النص:',noCamApi:'هذا المتصفح لا يصل إلى الكاميرا. يمكنك التدرّب على النص المتحرك.',camBlocked:'تم حظر الكاميرا. اسمح بالكاميرا والميكروفون لهذا الموقع من إعدادات المتصفح ثم أعد الفتح. يمكنك التدرّب هنا.',noCam:'لا توجد كاميرا متاحة. يمكنك التدرّب على النص المتحرك.',noRec:'هذا المتصفح لا يدعم تسجيل الفيديو. جرّب Chrome أو Safari أو Edge.',recFail:'تعذّر بدء التسجيل:',stat:'{n} كلمة · حوالي {t} بسرعة {w} كلمة/دقيقة',hud:'{w} كلمة/دقيقة · متبقٍ {t}',inFrame:'داخل Claude يمكنك كتابة النص والتدرّب، لكن لا يمكن فتح الكاميرا.',camHint:'سيطلب المتصفح إذن الكاميرا والميكروفون أول مرة. على الحاسوب: المسافة للتشغيل، والأسهم للسرعة، وR للتسجيل.'}};
 let LANG=(()=>{try{const v=localStorage.getItem('tp.lang');if(v)return JSON.parse(v)}catch{}return (navigator.language||'').startsWith('ar')?'ar':'en'})();
 const T=k=>L[LANG][k]??L.en[k]??k;
@@ -214,7 +216,7 @@ function setLang(l){
 }
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 
-const S={wpm:store.get('wpm',140),fs:store.get('fs',44),wh:store.get('wh',45),facing:store.get('facing','user'),cd:store.get('cd','3'),mirror:store.get('mirror',false)};
+const S={wpm:store.get('wpm',140),fs:store.get('fs',44),wh:store.get('wh',45),facing:store.get('facing','user'),cd:store.get('cd','3'),mirror:store.get('mirror',false),caps:store.get('caps',true),capSize:store.get('capSize','s')};
 const sc=$('script');
 sc.value=store.get('script',null)??SAMPLE[LANG];
 
@@ -231,6 +233,8 @@ bindRange('fs','fs','fsV',applyLook);
 bindRange('wh','wh','whV',applyLook);
 $('facing').value=S.facing;$('facing').onchange=e=>{S.facing=e.target.value;store.set('facing',S.facing)};
 $('cd').value=S.cd;$('cd').onchange=e=>{S.cd=e.target.value;store.set('cd',S.cd)};
+$('caps').checked=S.caps;$('caps').onchange=e=>{S.caps=e.target.checked;store.set('caps',S.caps)};
+$('capSize').value=S.capSize;$('capSize').onchange=e=>{S.capSize=e.target.value;store.set('capSize',S.capSize)};
 $('mirror').checked=S.mirror;$('mirror').onchange=e=>{S.mirror=e.target.checked;store.set('mirror',S.mirror);applyLook()};
 stat();
 
@@ -286,6 +290,7 @@ function render(){
 function hud(){
   const left=(maxPos()-pos)/pxPerSec();
   let h=T('hud').replace('{w}',S.wpm).replace('{t}',fmt(left));
+  if(S.caps)h+=' · CC';
   if(rec&&rec.state==='recording')h='<b>● REC '+fmt((performance.now()-recStart)/1000)+'</b> · '+h;
   $('hud').innerHTML=h;
 }
@@ -313,7 +318,7 @@ function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=nul
 
 $('start').onclick=async()=>{
   if(!words(sc.value)){sc.focus();return}
-  txt.textContent=sc.value;pos=0;setPlay(false);
+  buildCaps(sc.value);pos=0;setPlay(false);
   stage.classList.add('on');applyLook();
   try{if(stage.requestFullscreen&&matchMedia('(pointer:coarse)').matches)await stage.requestFullscreen()}catch{}
   cancelAnimationFrame(raf);raf=requestAnimationFrame(t=>{last=t;loop(t)});
@@ -349,6 +354,72 @@ win.addEventListener('pointermove',e=>{if(!drag)return;const d=drag.y-e.clientY;
 win.addEventListener('pointerup',()=>{if(drag&&!drag.moved)$('play').click();drag=null});
 win.addEventListener('wheel',e=>{e.preventDefault();pos+=e.deltaY;render()},{passive:false});
 
+/* captions: split the script into short lines, find the one being read, draw it into the video */
+let capSpans=[],capTexts=[];
+function buildCaps(text){
+  txt.textContent='';capSpans=[];capTexts=[];
+  const parts=text.split(/(\s+)/);let cur='',n=0,brk=false;
+  const push=()=>{if(!cur)return;const sp=document.createElement('span');sp.textContent=cur;txt.appendChild(sp);
+    const c=cur.trim().replace(/\s+/g,' ');if(c){capSpans.push(sp);capTexts.push(c)}cur='';n=0;brk=false};
+  for(const p of parts){
+    if(!p)continue;
+    if(/\S/.test(p)){
+      if(brk)push();
+      cur+=p;n++;
+      if(/[.!?؟…]["'”’»)]*$/.test(p)||(n>=3&&/[,،:;]["'”’»)]*$/.test(p))||n>=7)brk=true;
+    }else{cur+=p;if(brk||(/\n/.test(p)&&n))push()}
+  }
+  push();
+}
+function currentCap(){
+  if(!capSpans.length)return '';
+  const y=Math.min(20+pos*2,pos+win.clientHeight*.22)+4;
+  let lo=0,hi=capSpans.length-1;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(capSpans[m].offsetTop<=y)lo=m;else hi=m-1}
+  return capTexts[lo];
+}
+function drawCaption(c,W,H,text){
+  const fs=Math.round(Math.min(W,H)*(S.capSize==='m'?.055:.04));
+  c.font=`600 ${fs}px "Inter Tight","Noto Sans Arabic",system-ui,sans-serif`;
+  const rtl=/[\u0590-\u08FF]/.test(text);c.direction=rtl?'rtl':'ltr';
+  const maxW=W*.84,lines=[];let line='';
+  for(const w of text.split(' ')){const t=line?line+' '+w:w;if(line&&c.measureText(t).width>maxW){lines.push(line);line=w}else line=t}
+  if(line)lines.push(line);
+  const lh=fs*1.3,padX=fs*.6,padY=fs*.35;
+  const bw=Math.min(W*.92,Math.max(...lines.map(l=>c.measureText(l).width))+padX*2),bh=lines.length*lh+padY*2;
+  const bx=(W-bw)/2,by=H*.86-bh;
+  c.fillStyle='rgba(0,0,0,.55)';c.beginPath();
+  if(c.roundRect)c.roundRect(bx,by,bw,bh,fs*.4);else c.rect(bx,by,bw,bh);
+  c.fill();
+  c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+  lines.forEach((l,i)=>c.fillText(l,W/2,by+padY+lh*(i+.5)));
+}
+let cv=null,cvRaf=0,cvStream=null;
+function compose(){
+  try{
+    cv=document.createElement('canvas');
+    if(!cv.captureStream)return null;
+    const vw=cam.videoWidth||1080,vh=cam.videoHeight||1920,k=Math.min(1,1920/Math.max(vw,vh));
+    cv.width=Math.round(vw*k/2)*2;cv.height=Math.round(vh*k/2)*2;
+    cv.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    document.body.appendChild(cv);
+    const c=cv.getContext('2d');
+    const draw=()=>{
+      if(cam.readyState>=2)c.drawImage(cam,0,0,cv.width,cv.height);
+      const t=currentCap();if(t)drawCaption(c,cv.width,cv.height,t);
+      cvRaf=requestAnimationFrame(draw);
+    };
+    draw();
+    cvStream=cv.captureStream(30);
+    return new MediaStream([...cvStream.getVideoTracks(),...stream.getAudioTracks()]);
+  }catch(e){stopCompose();return null}
+}
+function stopCompose(){
+  cancelAnimationFrame(cvRaf);
+  if(cvStream){cvStream.getTracks().forEach(t=>t.stop());cvStream=null}
+  if(cv){cv.remove();cv=null}
+}
+
 /* recording */
 function pickMime(){
   const list=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
@@ -362,9 +433,10 @@ $('rec').onclick=async()=>{
   if(mime===null){say(T('noRec'));return}
   countdown(()=>{
     chunks=[];
-    try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:undefined)}catch(e){say(T('recFail')+' '+e.message);return}
+    const src=S.caps?(compose()||stream):stream;
+    try{rec=new MediaRecorder(src,mime?{mimeType:mime,videoBitsPerSecond:6e6}:undefined)}catch(e){stopCompose();say(T('recFail')+' '+e.message);return}
     rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-    rec.onstop=()=>{$('rec').classList.remove('live');setPlay(false);showTake()};
+    rec.onstop=()=>{stopCompose();$('rec').classList.remove('live');setPlay(false);showTake()};
     rec.start(1000);recStart=performance.now();$('rec').classList.add('live');
     pos=Math.min(pos,maxPos());setPlay(true);
   });
